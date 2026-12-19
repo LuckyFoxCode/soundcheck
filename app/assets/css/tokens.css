@@ -1,0 +1,29 @@
+:root {
+  /* Surfaces */
+  --bg-canvas: #ecece8;
+  --bg-panel: #f5f5f2;
+  --bg-recessed: #e0e0da;
+
+  /* Borders & Hairlines */
+  --border-grid: #c9c9c2;
+  --border-strong: #1a1a18;
+
+  /* Typography */
+  --text-primary: #1a1a18;
+  --text-secondary: #5c5c56;
+  --text-muted: #8a8a82;
+
+  /* Signal / Hardware Accents */
+  --accent-signal: #ff4f00;
+  --led-ok: #16a34a;
+  --led-busy: #dc2626;
+  --led-warn: #d97706;
+
+  /* Geometry */
+  --radius-panel: 2px;
+  --radius-pill: 9999px;
+
+  /* Typography stacks */
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+}
