@@ -57,7 +57,7 @@ Commit format follows Conventional Commits: `type(scope): subject`, e.g. `feat(t
 - `type`: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `ci`, `build`, `perf`.
 - `scope`: lowercase area in parentheses (`ui`, `timeline`, `gear`, `owner`, `domain`, `db`, `api`, `audio`, `a11y`, `ci`, `docs`, etc.), or omitted for repo-wide changes.
 - `subject`: English, lowercase, imperative mood (`add`, `fix`, `update`), no trailing period.
-- Branch naming: `type/short-description` (`feat/drizzle-schema`, `fix/slot-overlap-race`). After initial setup, do not work directly on `main`.
+- Branch naming & flow: `type/short-description` (`feat/drizzle-schema`, `fix/slot-overlap-race`) branched from `dev` → PR into `dev` → PR from `dev` into `main`. After initial setup, do not work directly on `main`.
 - See [`.claude/rules/workflow.md`](.claude/rules/workflow.md) for full Git, PR, and verification rules.
 
 ## For AI Agents

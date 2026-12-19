@@ -13,7 +13,7 @@ description: Git policy, commit authorship, English-only repo rule, verification
 - Always communicate with the owner in Russian in chat.
 - Commit format: Conventional Commits (`type(scope): subject`, English).
 - Never use `--no-verify`, force-push, or `git reset --hard` over unsaved changes.
-- Work in feature branches named `type/short-description` (`feat/drizzle-schema`, `fix/slot-overlap`), not directly in `main` (after initial setup). No tool prefixes or random IDs.
+- Work in feature branches named `type/short-description` (`feat/drizzle-schema`, `fix/slot-overlap`), branched from `dev`. Open PRs into `dev`, verify CI and manual checks, then merge `dev` into `main` via PR (no `chore(release)` version-bump workflow needed for this portfolio project). No tool prefixes or random IDs.
 
 ## Language Policy
 
