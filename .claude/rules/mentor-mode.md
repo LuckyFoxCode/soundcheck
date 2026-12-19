@@ -31,3 +31,17 @@ Before starting a new feature, plan phase, or switching task types, include a co
 - **Gemini Neon (High)** — architecture design, complex domain logic, transactions / race conditions, hard bugs, and major refactors.
 
 If the current model is already optimal, briefly note that or avoid distracting the user on small follow-up messages.
+
+## Skill Selection Guidelines
+
+Alongside the model hint (when starting a new task or phase), add a brief note if one of the project's recommended skills would meaningfully improve the result. Install these globally on both Windows and macOS (never hardcode OS-specific paths):
+
+- **`impeccable`** — UI primitives, Swiss Grid layout, typography/color contrast, a11y, visual polish, and audits.
+- **`tdd`** — pure domain logic in `shared/domain/` (slot conflicts, 30-min turnaround buffer, pricing, URL serialization) and edge-case tests.
+- **`grilling`** — stress-testing requirements, architecture, or trade-offs before writing code.
+- **`codebase-design`** — designing module boundaries and interfaces (e.g., `server/services/` contracts).
+- **`code-review`** — reviewing a branch before opening or merging a PR into `dev` or `main`.
+- **`diagnosing-bugs`** — hard bugs, flaky tests, or race-condition investigations.
+- **Optional (if installed globally):** `handoff` (compact notes when switching between Windows and macOS or starting a fresh chat) and `vue-best-practices` (deep Vue 3 / Nuxt composition patterns).
+
+Do not force a skill on trivial edits; only suggest one when it adds clear value. If a suggested skill is not installed on the current machine, proceed normally and mention it briefly.

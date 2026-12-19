@@ -64,6 +64,6 @@ Commit format follows Conventional Commits: `type(scope): subject`, e.g. `feat(t
 
 Topic-specific rules live in `.claude/rules/`:
 
-- [`mentor-mode.md`](.claude/rules/mentor-mode.md) — senior-mentor workflow, code review pause after edits, and model selection recommendations;
+- [`mentor-mode.md`](.claude/rules/mentor-mode.md) — senior-mentor workflow, code review pause after edits, and model/skill selection recommendations;
 - [`workflow.md`](.claude/rules/workflow.md) — Git policy, verification checklist, and files that must not be edited manually;
 - [`architecture.md`](.claude/rules/architecture.md) — Strict Layer Architecture, import boundaries, database concurrency, Swiss Grid UI, a11y, and Web Audio rules.
