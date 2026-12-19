@@ -50,42 +50,58 @@
 
 ---
 
-## 3. Design System: Tactile Hardware / Swiss Grid
+## 3. Design System: Refined Tactile Studio (Dual-Theme)
 
-**Visual references:** Teenage Engineering, Dieter Rams / Braun, Swiss modular grid.
+**Visual references:** Apple / Linear anodized layering + Universal Audio / Braun tactile controls.
 
 ### Principles
 
-- **Surfaces & hairlines instead of shadows:** No blurred drop shadows; depth comes from matte surface tokens and crisp `1px` borders.
-- **Geometry:** Strict `4px / 8px` spacing grid, minimal border radius (`0px–2px` on panels; `9999px` only for LED indicators and toggles).
+- **Calibrated Depth (65/35 rule):** 65% clean layered matte surfaces with `1px` precision hairlines and subtle top-edge light catches (`inset 0 1px 0`); 35% true tactile depth reserved for interactive controls (recessed toggle wells, rotary dial, segmented role pill, jewel LED pips). No muddy full-page neumorphism.
+- **Dual Themes (SSR-safe `useCookie`):**
+  - **Dark Obsidian (`dark`, default):** Deep graphite aluminum surfaces (`#0f1013` → `#16181d` → `#1d2027`).
+  - **Soft Light (`light`):** Warm anodized silver surfaces (`#f2f2ef` → `#ffffff` → `#f8f8f6`).
+- **Geometry:** Soft rounded radii (`16px` panels, `10px` controls, `8px` timeline slots, `9999px` pills, toggles, and LED indicators).
+- **Accent & Semantics:** `Studio Orange` (`#ff5b1f` dark / `#ff5514` light) strictly for primary actions, active selections, and Owner mode — keeping emerald green (`Available`), amber (`30m Buffer / Maintenance`), and red (`Booked / Error`) unambiguous.
 - **Typography:**
-  - Neo-grotesque (`Inter` or `Space Grotesk`) for headings, navigation, and labels.
-  - Monospace (`JetBrains Mono` or `IBM Plex Mono`) + `font-variant-numeric: tabular-nums` for times, slots, prices, and counters so numbers never jitter on updates.
-- **Accessibility (a11y):** Full keyboard navigation, visible focus rings, proper ARIA roles for the timeline and toggles, WCAG AA+ contrast.
+  - `Inter Variable` for headings, navigation, body copy, and UI labels.
+  - `JetBrains Mono Variable` + `font-variant-numeric: tabular-nums` strictly for times, prices, counters, and call sheet codes.
+- **Accessibility (a11y):** Full keyboard navigation (including `ArrowLeft`/`ArrowRight` and `Shift+Arrow` on the timeline), visible focus rings, proper ARIA roles, WCAG AA+ contrast verified across both themes, and full `prefers-reduced-motion` support.
+
+### Planned Multi-Page Routes
+
+- `/` — Studio showcase landing page (studio photography, live room status, primary CTA).
+- `/studios` — Filterable studio catalog (format, capacity, hourly rate).
+- `/studios/[slug]` — Room detail view (gallery, acoustic specs, included gear, daily schedule preview).
+- `/book` — Interactive booking workspace (`drag-to-select` timeline, modular gear patchbay, reactive estimate, shareable URL).
+- `/pass/[id]` — Production Call Sheet / Booking Pass with QR code and `@media print` layout.
+- `/owner` — Studio Owner console (multi-room schedule board, maintenance blocks, booking statuses, gear stock).
 
 ### Base Design Tokens (`app/assets/css/tokens.css`)
 
 ```css
-:root {
-  /* Surfaces */
-  --bg-canvas: #ecece8;
-  --bg-panel: #f5f5f2;
-  --bg-recessed: #e0e0da;
+:root,
+[data-theme='dark'] {
+  /* Surfaces — Dark Obsidian */
+  --bg-canvas: #0f1013;
+  --bg-panel: #16181d;
+  --bg-elevated: #1d2027;
+  --bg-recessed: #0c0d10;
 
-  /* Borders & Hairlines */
-  --border-grid: #c9c9c2;
-  --border-strong: #1a1a18;
+  /* Precision hairlines */
+  --border-subtle: rgba(255, 255, 255, 0.075);
+  --border-default: rgba(255, 255, 255, 0.13);
+  --border-strong: rgba(255, 255, 255, 0.24);
 
   /* Typography */
-  --text-primary: #1a1a18;
-  --text-secondary: #5c5c56;
-  --text-muted: #8a8a82;
+  --text-primary: #f2f3f5;
+  --text-secondary: #a1a6b3;
+  --text-muted: #848a98;
 
-  /* Signal / Hardware Accents */
-  --accent-signal: #ff4f00;
-  --led-ok: #16a34a;
+  /* Studio Orange & LED accents */
+  --accent-signal: #ff5b1f;
+  --led-ok: #4ade80;
+  --led-warn: #fbbf24;
   --led-busy: #dc2626;
-  --led-warn: #d97706;
 }
 ```
 
