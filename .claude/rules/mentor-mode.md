@@ -46,6 +46,10 @@ Alongside the model hint (when starting a new task or phase), add a brief note i
 - **`codebase-design`** — designing module boundaries and interfaces (e.g., `server/services/` contracts).
 - **`code-review`** — reviewing a branch before opening or merging a PR into `dev` or `main`.
 - **`diagnosing-bugs`** — hard bugs, flaky tests, or race-condition investigations.
+- **`domain-modeling`** — defining core domain rules, invariants, and terminology (e.g., slots, 30-min turnaround buffer, gear stock).
+- **`teach`** — deep plain-language walkthroughs when reviewing unfamiliar code or learning new concepts in mentor mode.
+- **`prototype`** — throwaway logic or UI prototypes to sanity-check interactions (e.g., `drag-to-select` timeline) before full implementation.
+- **`vue-pinia-best-practices`** — Pinia store setup, state boundaries, and reactivity patterns.
 - **Optional (if installed globally):** `handoff` (compact notes when switching between Windows and macOS or starting a fresh chat) and `vue-best-practices` (deep Vue 3 / Nuxt composition patterns).
 
 Do not force a skill on trivial edits; only suggest one when it adds clear value. If a suggested skill is not installed on the current machine, proceed normally and mention it briefly.
