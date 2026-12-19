@@ -1,0 +1,164 @@
+# SOUNDCHECK — Project Brief & Technical Specification
+
+> Product and engineering specification for `SOUNDCHECK // STUDIO BOOKING`.
+
+---
+
+## 1. Context & Goal
+
+- **Name:** `SOUNDCHECK` _(UI header: `SOUNDCHECK // STUDIO BOOKING`)_
+- **Goal:** Flagship GitHub portfolio project demonstrating solid mid-level engineering judgment.
+  - **For recruiters / hiring managers:** Within 10 seconds on the live demo, it reads as an original, carefully crafted product rather than a generic Booking/Airbnb clone.
+  - **For engineers / tech leads:** Strict layered architecture, pure tested domain logic, transactional database writes, CI/CD, accessibility (a11y), and a strong `README.md` explaining engineering trade-offs.
+- **Role in the author's portfolio (`LuckyFoxCode`):**
+  - `portfolio` — showcase, content, i18n, SSR/prerendering.
+  - `fox-sphere-nuxt` — Twitch platform and gamification.
+  - `soundcheck` — complex booking domain logic, tactile hardware Swiss Grid UI, procedural Web Audio SFX, Client/Owner roles, Drizzle + Turso, Vitest + Playwright.
+- **Target timeline:** 4–5 weeks (focused, polished MVP).
+
+---
+
+## 2. Product Concept & Core Features
+
+**Niche:** Hourly booking platform for podcast and audio studios with an interactive timeline and studio gear setup builder.
+
+### 2.1. Client Mode (`CLIENT`)
+
+1. **Studio Catalog:** 3–4 detailed rooms (e.g., _Vocal Booth A_, _Podcast Lab B_, _Video-Podcast Suite C_) with URL-synced filters.
+2. **Interactive Timeline (`drag-to-select`):**
+   - Select a time range by mouse/touch drag **and keyboard** (`ArrowLeft` / `ArrowRight`, `Shift + Arrow` to extend selection).
+   - Automatic **turnaround buffer** between bookings (30 minutes) and visual prevention of overlaps with booked or maintenance-blocked slots.
+3. **Setup Builder (`Gear Rack / Patchbay`):**
+   - Add equipment and services to a booking (Shure SM7B / Neumann U87 mics, 4K cameras, lighting, audio engineer).
+   - Real-time stock awareness and reactive total estimate recalculation.
+4. **Shareable Setup & Call Sheet:**
+   - **Share Setup** button encodes the selected studio, date, time slot, and gear list into URL query parameters.
+   - After booking confirmation, renders a **Call Sheet / Booking Pass** styled like a studio production sheet with a QR code and clean print layout (`@media print`).
+
+### 2.2. Studio Owner Mode (`STUDIO OWNER`)
+
+- `[CLIENT | OWNER]` mode switcher directly in the app header — no login barrier so recruiters and engineers can inspect both sides of the product in one click.
+- **Owner capabilities:**
+  - Live schedule board across all rooms.
+  - Block time slots for maintenance (immediately reflected on the client timeline).
+  - Manage booking statuses, gear stock, and pricing.
+
+### 2.3. Tactile Feedback & Audio
+
+- `[SFX: OFF/ON]` toggle in the header _(defaults to `OFF`)_ — procedural synthesis of soft mechanical clicks, toggle snaps, and relay sounds via pure **Web Audio API** (zero MP3 assets).
+- Mechanical micro-animations (no bouncy SaaS transitions) + full `prefers-reduced-motion` support.
+
+---
+
+## 3. Design System: Tactile Hardware / Swiss Grid
+
+**Visual references:** Teenage Engineering, Dieter Rams / Braun, Swiss modular grid.
+
+### Principles
+
+- **Surfaces & hairlines instead of shadows:** No blurred drop shadows; depth comes from matte surface tokens and crisp `1px` borders.
+- **Geometry:** Strict `4px / 8px` spacing grid, minimal border radius (`0px–2px` on panels; `9999px` only for LED indicators and toggles).
+- **Typography:**
+  - Neo-grotesque (`Inter` or `Space Grotesk`) for headings, navigation, and labels.
+  - Monospace (`JetBrains Mono` or `IBM Plex Mono`) + `font-variant-numeric: tabular-nums` for times, slots, prices, and counters so numbers never jitter on updates.
+- **Accessibility (a11y):** Full keyboard navigation, visible focus rings, proper ARIA roles for the timeline and toggles, WCAG AA+ contrast.
+
+### Base Design Tokens (`app/assets/css/tokens.css`)
+
+```css
+:root {
+  /* Surfaces */
+  --bg-canvas: #ecece8;
+  --bg-panel: #f5f5f2;
+  --bg-recessed: #e0e0da;
+
+  /* Borders & Hairlines */
+  --border-grid: #c9c9c2;
+  --border-strong: #1a1a18;
+
+  /* Typography */
+  --text-primary: #1a1a18;
+  --text-secondary: #5c5c56;
+  --text-muted: #8a8a82;
+
+  /* Signal / Hardware Accents */
+  --accent-signal: #ff4f00;
+  --led-ok: #16a34a;
+  --led-busy: #dc2626;
+  --led-warn: #d97706;
+}
+```
+
+---
+
+## 4. Tech Stack
+
+| Layer                    | Technologies                                                                                                 | Rationale                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| **Frontend**             | Nuxt 4, Vue 3 (`<script setup>`), TypeScript (`strict`), Pinia, Tailwind CSS v4                              | Modern fullstack Vue stack, SSR/SEO, strict typing                           |
+| **Backend**              | Nuxt Nitro server routes                                                                                     | Single fullstack contract without a separate backend server                  |
+| **Database**             | **Drizzle ORM + Turso (libSQL)**                                                                             | No free-tier sleep (unlike Supabase), lightweight TS-first SQL, transactions |
+| **Validation**           | **Zod** (+ `drizzle-zod`)                                                                                    | Shared validation schemas for client and Nitro API                           |
+| **Linting & Formatting** | `@nuxt/eslint` (Flat Config + `eslint-plugin-vuejs-accessibility`) + **Prettier** (`eslint-config-prettier`) | Consistent code style and automated a11y checks                              |
+| **Testing**              | **Vitest** (unit) + **Playwright** (E2E)                                                                     | High coverage on domain logic + end-to-end booking verification              |
+| **CI/CD & Deploy**       | GitHub Actions (`lint`, `typecheck`, `test`, `build`) + Vercel / Cloudflare                                  | Production-grade engineering workflow                                        |
+
+---
+
+## 5. Project Architecture (Strict Layer Architecture)
+
+```text
+soundcheck/
+├── shared/                     # 0 dependencies on Nuxt, Vue, or DB (100% testable in Vitest)
+│   ├── domain/                 # pure logic: slot conflicts, buffers, pricing, URL serialization
+│   ├── schemas/                # Zod schemas (single client ↔ server contract)
+│   └── types/                  # shared TypeScript types
+│
+├── server/                     # Nitro API + Drizzle + Turso
+│   ├── db/                     # schema.ts, migrations/, seed.ts, client.ts
+│   ├── services/               # transactional booking (race-condition safe), gear stock
+│   └── api/                    # thin handlers: validate (shared/schemas) → call service
+│
+├── app/                        # Client / SSR layer
+│   ├── assets/css/             # tokens.css (Swiss Grid), main.css
+│   ├── components/
+│   │   ├── ui/                 # base hardware primitives (button, toggle, LED, panel)
+│   │   ├── booking/            # Timeline, GearRack, CallSheetPass
+│   │   └── owner/              # ScheduleBoard, MaintenanceBlock, GearManager
+│   ├── composables/            # useAudioSfx, useTimelineDrag, useRoleMode, useSetupUrlSync
+│   ├── stores/                 # Pinia (setup draft, active role)
+│   └── pages/                  # thin composer pages
+│
+└── tests/
+    ├── unit/                   # Vitest (shared/domain + composables)
+    └── e2e/                    # Playwright (booking flow, slot conflict, Owner mode)
+```
+
+### Architectural Rules
+
+1. **`shared/` is completely isolated** — no imports from `vue`, `nuxt`, `#imports`, or `drizzle-orm`.
+2. **No complex business logic in `.vue` or `server/api/`** — slot math and pricing live in `shared/domain/`; DB operations live in `server/services/`.
+3. **Double-booking protection** — overlap checks and booking creation run inside a server-side transaction.
+4. **Showcase README** — live demo link, GIF walkthrough, architecture diagram, and an _Engineering Decisions / Trade-offs_ section (why Turso, how the Web Audio synth works, how race conditions are prevented).
+
+---
+
+## 6. 4-Week Implementation Plan
+
+1. **Week 1 — Foundation & Design System:**
+   - Initialize Nuxt 4 + Tailwind v4 + ESLint/Prettier + Vitest + GitHub Actions CI.
+   - Set up project AI rules (adapted from `LuckyFoxCode/portfolio` and `LuckyFoxCode/fox-sphere-nuxt`).
+   - Drizzle schema + libSQL/Turso setup (local `file:data/dev.db` for dev) + `seed.ts`.
+   - Swiss Grid design tokens, base `ui/` primitives, `useAudioSfx` (Web Audio API), and `[CLIENT | OWNER]` switcher.
+2. **Week 2 — Booking Core:**
+   - Studio catalog and URL-synced filters.
+   - `shared/domain/` (slot conflicts, 30-min turnaround buffer, pricing calculator) + Vitest unit tests.
+   - Interactive `drag-to-select` timeline (mouse + keyboard) and `GearRack`.
+3. **Week 3 — Fullstack & Owner Mode:**
+   - Nitro API + `server/services/` with transactional double-booking protection.
+   - Shareable setup URL + `CallSheetPass` with QR code and `@media print`.
+   - `Studio Owner` mode (schedule board, maintenance slot blocking, gear management).
+4. **Week 4 — Polish & Packaging:**
+   - Playwright E2E tests.
+   - Accessibility audit, `prefers-reduced-motion`, Lighthouse.
+   - Deployment and flagship `README.md`.
