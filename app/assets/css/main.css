@@ -4,9 +4,11 @@
 @theme inline {
   --color-canvas: var(--bg-canvas);
   --color-panel: var(--bg-panel);
+  --color-elevated: var(--bg-elevated);
   --color-recessed: var(--bg-recessed);
 
-  --color-grid: var(--border-grid);
+  --color-grid: var(--border-subtle);
+  --color-grid-default: var(--border-default);
   --color-strong: var(--border-strong);
 
   --color-ink: var(--text-primary);
@@ -14,14 +16,29 @@
   --color-ink-muted: var(--text-muted);
 
   --color-signal: var(--accent-signal);
+  --color-signal-hover: var(--accent-signal-hover);
+  --color-signal-soft: var(--accent-signal-soft);
+  --color-signal-text: var(--accent-signal-text);
+  --color-signal-ink: var(--accent-signal-ink);
+
   --color-led-ok: var(--led-ok);
-  --color-led-busy: var(--led-busy);
+  --color-led-ok-text: var(--led-ok-text);
+  --color-led-ok-soft: var(--led-ok-soft);
   --color-led-warn: var(--led-warn);
+  --color-led-warn-text: var(--led-warn-text);
+  --color-led-warn-soft: var(--led-warn-soft);
+  --color-led-busy: var(--led-busy);
+  --color-led-busy-hover: var(--led-busy-hover);
+  --color-led-busy-dot: var(--led-busy-dot);
+  --color-led-busy-soft: var(--led-busy-soft);
+  --color-led-idle: var(--led-idle);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 
   --radius-panel: var(--radius-panel);
+  --radius-control: var(--radius-control);
+  --radius-slot: var(--radius-slot);
   --radius-pill: var(--radius-pill);
 }
 
@@ -32,22 +49,99 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition:
+      background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   body {
     min-height: 100dvh;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
+    caret-color: var(--accent-signal);
+  }
+
+  ::selection {
+    background-color: var(--accent-signal);
+    color: var(--accent-signal-ink);
+  }
+
+  a {
+    text-underline-offset: 3px;
   }
 
   :focus-visible {
     outline: 2px solid var(--accent-signal);
     outline-offset: 2px;
   }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg-canvas);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-default);
+    border: 2px solid var(--bg-canvas);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--border-strong);
+  }
+}
+
+/* Tactile hardware surface utilities */
+.hw-panel-surface {
+  box-shadow: var(--shadow-panel);
+}
+
+.hw-control-surface {
+  box-shadow: var(--shadow-control);
+}
+
+.hw-control-surface:active:not(:disabled) {
+  box-shadow: var(--shadow-control-active);
+}
+
+.hw-well-surface {
+  box-shadow: var(--shadow-well);
+}
+
+.hw-thumb-surface {
+  box-shadow: var(--shadow-thumb);
+}
+
+.hw-signal-surface {
+  box-shadow: var(--shadow-signal);
+}
+
+.hw-header-backdrop {
+  background-color: var(--bg-header);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes hw-led-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.hw-led-pulse {
+  animation: hw-led-pulse 2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
