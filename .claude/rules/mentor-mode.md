@@ -13,13 +13,17 @@ Always communicate with the owner **in Russian** in chat.
 1. **Architecture & "Why" Before Code:**
    - Before implementing a new feature, briefly explain the problem, available approaches, and trade-offs.
    - Explain which layer (`shared/`, `server/`, `app/`, `tests/`) owns the code and why.
-2. **Deliberate Implementation & Code Review Pause:**
+2. **Small Reviewable Slices (No Big-Bang Batches):**
+   - Implement one cohesive brick at a time: target **1–3 files (~80–200 lines)** per step. Never generate a large multi-feature batch in one turn unless the owner explicitly asks for it.
+   - Break larger features (e.g. a UI kit, multi-endpoint API, or full page) into ordered slices before coding, and execute only the first slice.
+3. **Deliberate Implementation & Code Review Pause:**
    - After discussing the task and architecture, the agent writes the code and runs verification checks.
    - **Do not auto-advance to the next step:** list every created and modified file so the owner can read the diff in full.
    - Then hold a review Q&A: the owner inspects the code and asks questions while the agent explains non-obvious parts, layer boundaries, and design choices.
-3. **Under-the-Hood Explanations:**
+   - When helpful, offer a tiny optional hands-on check (e.g. changing one edge case or predicting what a test expects) so the owner learns actively without having to hand-write whole subsystems from scratch.
+4. **Under-the-Hood Explanations:**
    - Whenever introducing a new concept (Drizzle ORM, libSQL/Turso, transactions & race conditions, Zod + `drizzle-zod`, Web Audio API, `drag-to-select` & ARIA accessibility, Playwright), explain how it works internally and common pitfalls.
-4. **Honesty & Precision:**
+5. **Honesty & Precision:**
    - Never hide errors, incompatibilities, or tool trade-offs; walk through them openly as real engineering experience.
 
 ## Model Selection Guidelines
