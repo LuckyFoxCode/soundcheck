@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Nuxt build artifacts
+.nuxt/
+.output/
+dist/
+*.tsbuildinfo
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite / libSQL databases
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Testing & coverage
+coverage/
+playwright-report/
+test-results/
+
+# OS & editors
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

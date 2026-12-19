@@ -1,0 +1,10 @@
+.nuxt
+.output
+dist
+node_modules
+coverage
+data
+server/db/migrations
+playwright-report
+test-results
+pnpm-lock.yaml

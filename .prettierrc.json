@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json.schemastore.org/prettierrc",
+  "semi": true,
+  "tabWidth": 2,
+  "useTabs": false,
+  "printWidth": 100,
+  "singleQuote": true,
+  "endOfLine": "lf",
+  "trailingComma": "all",
+  "bracketSpacing": true,
+  "arrowParens": "always",
+  "bracketSameLine": false,
+  "quoteProps": "as-needed",
+  "singleAttributePerLine": true,
+  "tailwindStylesheet": "./app/assets/css/main.css",
+  "tailwindFunctions": ["tv"],
+  "plugins": ["prettier-plugin-tailwindcss"]
+}
