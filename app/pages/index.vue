@@ -92,7 +92,7 @@ function handlePadChange(next: boolean): void {
     id="main-content"
     class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10"
   >
-    <UiHwPanel
+    <HwPanel
       border="default"
       :padded="false"
     >
@@ -108,29 +108,29 @@ function handlePadChange(next: boolean): void {
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
-            <UiHwButton
+            <HwButton
               variant="primary"
               pill
               sfx="none"
               @click="handleSwitchRole"
             >
               Switch to {{ isOwner ? 'Client' : 'Owner' }} Mode
-            </UiHwButton>
-            <UiHwButton
+            </HwButton>
+            <HwButton
               variant="default"
               pill
               sfx="none"
               @click="handleAction('click', playClick)"
             >
               Test Click
-            </UiHwButton>
+            </HwButton>
           </div>
 
           <dl class="mt-1 grid grid-cols-2 gap-3 border-t border-grid pt-4 sm:grid-cols-3">
             <div>
               <dt class="text-xs text-ink-muted">Active Mode</dt>
               <dd class="mt-1.5">
-                <UiHwLed
+                <HwLed
                   :status="isOwner ? 'signal' : 'ok'"
                   :label="isOwner ? 'Owner' : 'Client'"
                   show-label
@@ -147,7 +147,7 @@ function handlePadChange(next: boolean): void {
             <div class="col-span-2 sm:col-span-1">
               <dt class="text-xs text-ink-muted">Audio Engine</dt>
               <dd class="mt-1.5">
-                <UiHwLed
+                <HwLed
                   :status="sfxEnabled ? 'ok' : 'idle'"
                   :label="sfxEnabled ? 'Web Audio Live' : 'Muted (Default)'"
                   show-label
@@ -159,7 +159,7 @@ function handlePadChange(next: boolean): void {
 
         <div class="flex flex-col items-center gap-4 lg:col-span-5">
           <div class="flex items-center gap-4 sm:gap-5">
-            <UiHwButton
+            <HwButton
               size="icon"
               variant="default"
               sfx="none"
@@ -177,7 +177,7 @@ function handlePadChange(next: boolean): void {
               >
                 <path d="M3.5 8h9" />
               </svg>
-            </UiHwButton>
+            </HwButton>
 
             <div
               class="hw-well-surface relative flex size-44 items-center justify-center rounded-pill border border-grid bg-recessed sm:size-48"
@@ -239,7 +239,7 @@ function handlePadChange(next: boolean): void {
               </div>
             </div>
 
-            <UiHwButton
+            <HwButton
               size="icon"
               variant="default"
               sfx="none"
@@ -257,7 +257,7 @@ function handlePadChange(next: boolean): void {
               >
                 <path d="M8 3.5v9M3.5 8h9" />
               </svg>
-            </UiHwButton>
+            </HwButton>
           </div>
 
           <div
@@ -283,10 +283,10 @@ function handlePadChange(next: boolean): void {
           </div>
         </div>
       </div>
-    </UiHwPanel>
+    </HwPanel>
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <UiHwPanel
+      <HwPanel
         title="Hardware Primitives"
         subtitle="Calibrated anodized depth with WCAG AA+ contrast."
         meta="UNIT 01"
@@ -296,79 +296,79 @@ function handlePadChange(next: boolean): void {
           <div>
             <p class="mb-3 text-xs font-medium text-ink-muted">Button Variants</p>
             <div class="flex flex-wrap items-center gap-2">
-              <UiHwButton
+              <HwButton
                 size="sm"
                 variant="default"
                 sfx="none"
                 @click="handleAction('default click', playClick)"
               >
                 Default
-              </UiHwButton>
-              <UiHwButton
+              </HwButton>
+              <HwButton
                 size="sm"
                 variant="primary"
                 sfx="none"
                 @click="handleAction('primary click', playClick)"
               >
                 Primary
-              </UiHwButton>
-              <UiHwButton
+              </HwButton>
+              <HwButton
                 size="sm"
                 variant="danger"
                 sfx="none"
                 @click="handleAction('error thud', playError)"
               >
                 Danger
-              </UiHwButton>
-              <UiHwButton
+              </HwButton>
+              <HwButton
                 size="sm"
                 variant="ghost"
                 sfx="none"
                 @click="handleAction('ghost click', playClick)"
               >
                 Ghost
-              </UiHwButton>
-              <UiHwButton
+              </HwButton>
+              <HwButton
                 size="sm"
                 variant="default"
                 disabled
               >
                 Disabled
-              </UiHwButton>
-              <UiHwButton
+              </HwButton>
+              <HwButton
                 size="sm"
                 variant="default"
                 loading
               >
                 Syncing
-              </UiHwButton>
+              </HwButton>
             </div>
           </div>
 
           <div class="border-t border-grid pt-5">
             <p class="mb-3 text-xs font-medium text-ink-muted">Status Indicators</p>
             <div class="flex flex-wrap items-center gap-x-5 gap-y-2.5">
-              <UiHwLed
+              <HwLed
                 status="ok"
                 label="Available"
                 show-label
               />
-              <UiHwLed
+              <HwLed
                 status="warn"
                 label="Buffer 30m"
                 show-label
               />
-              <UiHwLed
+              <HwLed
                 status="busy"
                 label="Booked"
                 show-label
               />
-              <UiHwLed
+              <HwLed
                 status="signal"
                 label="Owner"
                 show-label
               />
-              <UiHwLed
+              <HwLed
                 status="idle"
                 label="Standby"
                 show-label
@@ -382,9 +382,9 @@ function handlePadChange(next: boolean): void {
             Contrast verified · Dark &amp; Light tokens ≥ 4.65:1
           </p>
         </template>
-      </UiHwPanel>
+      </HwPanel>
 
-      <UiHwPanel
+      <HwPanel
         title="Tactile Controls & Audio SFX"
         subtitle="Recessed toggle wells with zero-asset Web Audio synth."
         meta="WEB AUDIO"
@@ -392,13 +392,13 @@ function handlePadChange(next: boolean): void {
       >
         <div class="flex flex-col gap-6">
           <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <UiHwToggle
+            <HwToggle
               v-model="phantomPower"
               label="48V Phantom"
               tone="signal"
               @change="handlePhantomChange"
             />
-            <UiHwToggle
+            <HwToggle
               v-model="padAttenuation"
               label="-20dB Pad"
               tone="ok"
@@ -409,46 +409,46 @@ function handlePadChange(next: boolean): void {
           <div class="border-t border-grid pt-5">
             <p class="mb-3 text-xs font-medium text-ink-muted">Procedural Voices</p>
             <div class="flex flex-wrap items-center gap-2">
-              <UiHwButton
+              <HwButton
                 size="sm"
                 pill
                 sfx="none"
                 @click="handleAction('click', playClick)"
               >
                 Click
-              </UiHwButton>
-              <UiHwButton
+              </HwButton>
+              <HwButton
                 size="sm"
                 pill
                 sfx="none"
                 @click="handleAction('toggle-on', () => playToggle(true))"
               >
                 Snap On
-              </UiHwButton>
-              <UiHwButton
+              </HwButton>
+              <HwButton
                 size="sm"
                 pill
                 sfx="none"
                 @click="handleAction('toggle-off', () => playToggle(false))"
               >
                 Snap Off
-              </UiHwButton>
-              <UiHwButton
+              </HwButton>
+              <HwButton
                 size="sm"
                 pill
                 sfx="none"
                 @click="handleAction('relay', playRelay)"
               >
                 Relay
-              </UiHwButton>
-              <UiHwButton
+              </HwButton>
+              <HwButton
                 size="sm"
                 pill
                 sfx="none"
                 @click="handleAction('error', playError)"
               >
                 Error
-              </UiHwButton>
+              </HwButton>
             </div>
           </div>
         </div>
@@ -462,10 +462,10 @@ function handlePadChange(next: boolean): void {
             {{ lastEvent }}
           </p>
         </template>
-      </UiHwPanel>
+      </HwPanel>
     </div>
 
-    <UiHwPanel
+    <HwPanel
       surface="elevated"
       :padded="false"
     >
@@ -495,6 +495,6 @@ function handlePadChange(next: boolean): void {
           </dd>
         </div>
       </dl>
-    </UiHwPanel>
+    </HwPanel>
   </main>
 </template>

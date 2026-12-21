@@ -122,7 +122,7 @@ async function handleRoleKeydown(event: KeyboardEvent, currentIndex: number): Pr
 
         <div class="flex items-center gap-2.5">
           <span class="text-sm font-semibold tracking-tight text-ink">SOUNDCHECK</span>
-          <UiHwLed
+          <HwLed
             :status="isOwner ? 'signal' : 'ok'"
             size="sm"
             :label="isOwner ? 'Owner mode active' : 'Client mode active'"
@@ -160,7 +160,7 @@ async function handleRoleKeydown(event: KeyboardEvent, currentIndex: number): Pr
           </button>
         </div>
 
-        <UiHwButton
+        <HwButton
           variant="default"
           size="icon"
           sfx="none"
@@ -202,14 +202,14 @@ async function handleRoleKeydown(event: KeyboardEvent, currentIndex: number): Pr
           >
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
           </svg>
-        </UiHwButton>
+        </HwButton>
 
         <span
           class="hidden h-5 w-px bg-grid sm:inline-block"
           aria-hidden="true"
         />
 
-        <UiHwToggle
+        <HwToggle
           v-model="sfxModel"
           label="SFX"
           on-label="ON"

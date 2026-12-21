@@ -6,6 +6,8 @@ export default defineNuxtConfig({
 
   modules: ['@nuxt/eslint', '@pinia/nuxt'],
 
+  components: [{ path: '~/components/ui', pathPrefix: false }, '~/components'],
+
   css: [
     '@fontsource-variable/inter',
     '@fontsource-variable/jetbrains-mono',
