@@ -1,29 +1,112 @@
-:root {
-  /* Surfaces */
-  --bg-canvas: #ecece8;
-  --bg-panel: #f5f5f2;
-  --bg-recessed: #e0e0da;
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
 
-  /* Borders & Hairlines */
-  --border-grid: #c9c9c2;
-  --border-strong: #1a1a18;
+  /* Surfaces — Dark Obsidian (anodized graphite layering) */
+  --bg-canvas: #0f1013;
+  --bg-panel: #16181d;
+  --bg-elevated: #1d2027;
+  --bg-recessed: #0c0d10;
+  --bg-header: rgba(15, 16, 19, 0.8);
 
-  /* Typography */
-  --text-primary: #1a1a18;
-  --text-secondary: #5c5c56;
-  --text-muted: #8a8a82;
+  /* Precision hairlines */
+  --border-subtle: rgba(255, 255, 255, 0.075);
+  --border-default: rgba(255, 255, 255, 0.13);
+  --border-strong: rgba(255, 255, 255, 0.24);
 
-  /* Signal / Hardware Accents */
-  --accent-signal: #ff4f00;
-  --led-ok: #16a34a;
+  /* Typography — WCAG AA+ verified */
+  --text-primary: #f2f3f5;
+  --text-secondary: #a1a6b3;
+  --text-muted: #848a98;
+
+  /* Studio Orange accent */
+  --accent-signal: #ff5b1f;
+  --accent-signal-hover: #ff6e38;
+  --accent-signal-soft: rgba(255, 91, 31, 0.14);
+  --accent-signal-text: #ff6b35;
+  --accent-signal-ink: #120e0b;
+  --accent-signal-glow: rgba(255, 91, 31, 0.34);
+
+  /* Jewel LED status tokens */
+  --led-ok: #4ade80;
+  --led-ok-text: #4ade80;
+  --led-ok-soft: rgba(74, 222, 128, 0.12);
+  --led-warn: #fbbf24;
+  --led-warn-text: #fbbf24;
+  --led-warn-soft: rgba(251, 191, 36, 0.13);
   --led-busy: #dc2626;
-  --led-warn: #d97706;
+  --led-busy-hover: #b91c1c;
+  --led-busy-dot: #f87171;
+  --led-busy-soft: rgba(248, 113, 113, 0.13);
+  --led-idle: #5c6270;
 
-  /* Geometry */
-  --radius-panel: 2px;
+  /* Calibrated tactile shadows (top light catch + crisp depth, zero clay blur) */
+  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.065), 0 8px 24px -12px rgba(0, 0, 0, 0.65);
+  --shadow-control: inset 0 1px 0 rgba(255, 255, 255, 0.085), 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-control-active: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+  --shadow-well: inset 0 2px 5px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-thumb: 0 2px 6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --shadow-signal: 0 4px 16px -4px rgba(255, 91, 31, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+
+  /* Geometry — Refined Tactile */
+  --radius-panel: 16px;
+  --radius-control: 10px;
+  --radius-slot: 8px;
   --radius-pill: 9999px;
 
   /* Typography stacks */
   --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Surfaces — Soft Light (warm anodized aluminum) */
+  --bg-canvas: #f2f2ef;
+  --bg-panel: #ffffff;
+  --bg-elevated: #f8f8f6;
+  --bg-recessed: #e6e6e1;
+  --bg-header: rgba(242, 242, 239, 0.84);
+
+  /* Precision hairlines */
+  --border-subtle: rgba(20, 21, 25, 0.08);
+  --border-default: rgba(20, 21, 25, 0.14);
+  --border-strong: rgba(20, 21, 25, 0.28);
+
+  /* Typography — WCAG AA+ verified */
+  --text-primary: #141519;
+  --text-secondary: #52555f;
+  --text-muted: #616570;
+
+  /* Studio Orange accent */
+  --accent-signal: #ff5514;
+  --accent-signal-hover: #e6490e;
+  --accent-signal-soft: rgba(255, 85, 20, 0.11);
+  --accent-signal-text: #c23800;
+  --accent-signal-ink: #141519;
+  --accent-signal-glow: rgba(255, 85, 20, 0.26);
+
+  /* Jewel LED status tokens */
+  --led-ok: #16a34a;
+  --led-ok-text: #15803d;
+  --led-ok-soft: rgba(22, 163, 74, 0.11);
+  --led-warn: #d97706;
+  --led-warn-text: #b45309;
+  --led-warn-soft: rgba(217, 119, 6, 0.12);
+  --led-busy: #dc2626;
+  --led-busy-hover: #b91c1c;
+  --led-busy-dot: #dc2626;
+  --led-busy-soft: rgba(220, 38, 38, 0.1);
+  --led-idle: #8f94a0;
+
+  /* Calibrated tactile shadows */
+  --shadow-panel:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(20, 21, 25, 0.04),
+    0 10px 26px -14px rgba(20, 21, 25, 0.12);
+  --shadow-control: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(20, 21, 25, 0.06);
+  --shadow-control-active: inset 0 2px 4px rgba(20, 21, 25, 0.12);
+  --shadow-well: inset 0 1.5px 4px rgba(20, 21, 25, 0.12), inset 0 -1px 0 rgba(255, 255, 255, 0.8);
+  --shadow-thumb: 0 2px 5px rgba(20, 21, 25, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-signal: 0 4px 14px -4px rgba(255, 85, 20, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }

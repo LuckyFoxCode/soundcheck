@@ -1,6 +1,6 @@
 # SOUNDCHECK
 
-Hourly podcast and audio studio booking platform (`SOUNDCHECK // STUDIO BOOKING`) featuring an interactive timeline, studio gear setup builder, instant `[CLIENT | OWNER]` mode switcher, and a Tactile Hardware / Swiss Grid UI.
+Hourly podcast and audio studio booking platform (`SOUNDCHECK // STUDIO BOOKING`) featuring a multi-page catalog, interactive timeline, studio gear setup builder, instant `[Client | Owner]` mode switcher, dual-theme Refined Tactile Studio UI (`Dark Obsidian` / `Soft Light`), and procedural Web Audio SFX.
 
 Full product and technical specification: [`docs/BRIEF.md`](docs/BRIEF.md).
 

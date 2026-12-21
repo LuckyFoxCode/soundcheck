@@ -13,13 +13,17 @@ Always communicate with the owner **in Russian** in chat.
 1. **Architecture & "Why" Before Code:**
    - Before implementing a new feature, briefly explain the problem, available approaches, and trade-offs.
    - Explain which layer (`shared/`, `server/`, `app/`, `tests/`) owns the code and why.
-2. **Deliberate Implementation & Code Review Pause:**
+2. **Small Reviewable Slices (No Big-Bang Batches):**
+   - Implement one cohesive brick at a time: target **1–3 files (~80–200 lines)** per step. Never generate a large multi-feature batch in one turn unless the owner explicitly asks for it.
+   - Break larger features (e.g. a UI kit, multi-endpoint API, or full page) into ordered slices before coding, and execute only the first slice.
+3. **Deliberate Implementation & Code Review Pause:**
    - After discussing the task and architecture, the agent writes the code and runs verification checks.
    - **Do not auto-advance to the next step:** list every created and modified file so the owner can read the diff in full.
    - Then hold a review Q&A: the owner inspects the code and asks questions while the agent explains non-obvious parts, layer boundaries, and design choices.
-3. **Under-the-Hood Explanations:**
+   - When helpful, offer a tiny optional hands-on check (e.g. changing one edge case or predicting what a test expects) so the owner learns actively without having to hand-write whole subsystems from scratch.
+4. **Under-the-Hood Explanations:**
    - Whenever introducing a new concept (Drizzle ORM, libSQL/Turso, transactions & race conditions, Zod + `drizzle-zod`, Web Audio API, `drag-to-select` & ARIA accessibility, Playwright), explain how it works internally and common pitfalls.
-4. **Honesty & Precision:**
+5. **Honesty & Precision:**
    - Never hide errors, incompatibilities, or tool trade-offs; walk through them openly as real engineering experience.
 
 ## Model Selection Guidelines
@@ -42,6 +46,10 @@ Alongside the model hint (when starting a new task or phase), add a brief note i
 - **`codebase-design`** — designing module boundaries and interfaces (e.g., `server/services/` contracts).
 - **`code-review`** — reviewing a branch before opening or merging a PR into `dev` or `main`.
 - **`diagnosing-bugs`** — hard bugs, flaky tests, or race-condition investigations.
+- **`domain-modeling`** — defining core domain rules, invariants, and terminology (e.g., slots, 30-min turnaround buffer, gear stock).
+- **`teach`** — deep plain-language walkthroughs when reviewing unfamiliar code or learning new concepts in mentor mode.
+- **`prototype`** — throwaway logic or UI prototypes to sanity-check interactions (e.g., `drag-to-select` timeline) before full implementation.
+- **`vue-pinia-best-practices`** — Pinia store setup, state boundaries, and reactivity patterns.
 - **Optional (if installed globally):** `handoff` (compact notes when switching between Windows and macOS or starting a fresh chat) and `vue-best-practices` (deep Vue 3 / Nuxt composition patterns).
 
 Do not force a skill on trivial edits; only suggest one when it adds clear value. If a suggested skill is not installed on the current machine, proceed normally and mention it briefly.

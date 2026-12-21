@@ -49,7 +49,7 @@ tests/
 
 ## Design System, Accessibility & Web Audio
 
-- **Tactile Hardware / Swiss Grid:** No blurred `box-shadow`; visual hierarchy is built with matte surface tokens (`--bg-canvas`, `--bg-panel`, `--bg-recessed`) and crisp `1px` borders (`--border-grid`, `--border-strong`). Border radius is `0px–2px` (`9999px` only for LED indicators and toggles).
-- **Numbers & time:** Use monospace typography with `font-variant-numeric: tabular-nums` so numbers never shift horizontally during recalculation.
+- **Refined Tactile Studio (Dual-Theme):** Two SSR-safe themes (`dark` Dark Obsidian default, `light` Soft Light) controlled via `[data-theme]` tokens. Combine clean layered surfaces (`--bg-canvas`, `--bg-panel`, `--bg-elevated`, `--bg-recessed`) and `1px` precision hairlines with top-edge light catches — reserve deep `inset` tactile styling for interactive controls (toggles, segmented pills, rotary dials, sliders). Radii: `16px` panels, `10px` controls, `8px` slots, `9999px` pills/toggles/LEDs. Accent: `Studio Orange` (`#ff5b1f` dark / `#ff5514` light).
+- **Numbers & time:** Use `Inter Variable` for UI copy and `JetBrains Mono Variable` with `font-variant-numeric: tabular-nums` strictly for times, prices, counters, and codes.
 - **Accessibility (a11y):** Full keyboard navigation (including `ArrowLeft`/`ArrowRight` and `Shift+Arrow` on the timeline), visible focus rings, semantic ARIA roles, WCAG AA+ contrast, and full `prefers-reduced-motion` support.
 - **Web Audio API (`useAudioSfx`):** Client-only procedural synthesis with zero MP3 assets; defaults to `[SFX: OFF]`.
