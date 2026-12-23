@@ -1,35 +1,12 @@
-import { formatMinutesToTime } from '#shared/domain/time';
+import { formatMinutesToTime, isValidIsoDate } from '#shared/domain/time';
 import type { BookingSetupDraft, SetupGearSelection, SetupQueryInput } from '#shared/types/booking';
 
 const SLUG_PATTERN = /^[a-z0-9-]+$/;
-const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const TIME_PATTERN = /^(\d{2}):(\d{2})$/;
 const POSITIVE_INT_PATTERN = /^\d+$/;
 
 function isValidSlug(value: string | undefined): value is string {
   return typeof value === 'string' && SLUG_PATTERN.test(value);
-}
-
-function isValidIsoDate(value: string | undefined): value is string {
-  if (typeof value !== 'string') {
-    return false;
-  }
-
-  const match = DATE_PATTERN.exec(value);
-  if (!match) {
-    return false;
-  }
-
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const parsed = new Date(Date.UTC(year, month - 1, day));
-
-  return (
-    parsed.getUTCFullYear() === year &&
-    parsed.getUTCMonth() === month - 1 &&
-    parsed.getUTCDate() === day
-  );
 }
 
 function normalizeGear(items: readonly SetupGearSelection[]): SetupGearSelection[] {
