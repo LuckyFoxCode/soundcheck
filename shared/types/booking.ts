@@ -63,3 +63,18 @@ export interface BookingPriceBreakdown {
   totalCents: number;
   gearLines: GearLinePrice[];
 }
+
+export interface SetupGearSelection {
+  id: string;
+  quantity: number;
+}
+
+export interface BookingSetupDraft {
+  studio?: string;
+  date?: string;
+  startMinutes?: number;
+  endMinutes?: number;
+  gear: SetupGearSelection[];
+}
+
+export type SetupQueryInput = Record<string, string | string[] | null | undefined>;
