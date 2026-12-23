@@ -100,6 +100,13 @@ describe('shared/domain/setup-url', () => {
 
       expect(
         parseSetupQuery({
+          start: 'abc',
+          end: '12:00',
+        }),
+      ).toEqual({ gear: [] });
+
+      expect(
+        parseSetupQuery({
           start: '10:00',
           end: null,
         }),
