@@ -35,3 +35,31 @@ export type SlotStatus = 'available' | 'booked' | 'buffer' | 'maintenance';
 export interface TimelineSlot extends TimeRange {
   status: SlotStatus;
 }
+
+export type GearBillingUnit = 'flat' | 'hourly';
+
+export interface PricingGearItem {
+  id: string;
+  name: string;
+  priceCents: number;
+  billingUnit: GearBillingUnit;
+  quantity: number;
+}
+
+export interface GearLinePrice extends PricingGearItem {
+  subtotalCents: number;
+}
+
+export interface BookingPriceInput {
+  hourlyRateCents: number;
+  durationMinutes: number;
+  gearItems?: readonly PricingGearItem[];
+}
+
+export interface BookingPriceBreakdown {
+  durationMinutes: number;
+  studioSubtotalCents: number;
+  gearSubtotalCents: number;
+  totalCents: number;
+  gearLines: GearLinePrice[];
+}
