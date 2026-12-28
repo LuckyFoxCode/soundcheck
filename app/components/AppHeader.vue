@@ -6,6 +6,9 @@ import { useRoleMode } from '~/composables/useRoleMode';
 import { useThemeMode } from '~/composables/useThemeMode';
 import { ROLE_MODES } from '#shared/domain/role';
 import type { RoleMode } from '#shared/types/role';
+import HwButton from '~/components/ui/HwButton.vue';
+import HwLed from '~/components/ui/HwLed.vue';
+import HwToggle from '~/components/ui/HwToggle.vue';
 
 const route = useRoute();
 const { role, isOwner, setRole } = useRoleMode();

@@ -4,6 +4,10 @@ import { useAudioSfx } from '~/composables/useAudioSfx';
 import { useRoleMode } from '~/composables/useRoleMode';
 import { useThemeMode } from '~/composables/useThemeMode';
 import { formatMinutesToTime } from '#shared/domain/time';
+import HwButton from '~/components/ui/HwButton.vue';
+import HwLed from '~/components/ui/HwLed.vue';
+import HwPanel from '~/components/ui/HwPanel.vue';
+import HwToggle from '~/components/ui/HwToggle.vue';
 
 const { isOwner, setRole } = useRoleMode();
 const { isDark } = useThemeMode();
