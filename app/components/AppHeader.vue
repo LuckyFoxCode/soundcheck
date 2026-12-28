@@ -1,14 +1,31 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue';
+import { useRoute } from '#imports';
 import { useAudioSfx } from '~/composables/useAudioSfx';
 import { useRoleMode } from '~/composables/useRoleMode';
 import { useThemeMode } from '~/composables/useThemeMode';
 import { ROLE_MODES } from '#shared/domain/role';
 import type { RoleMode } from '#shared/types/role';
 
+const route = useRoute();
 const { role, isOwner, setRole } = useRoleMode();
 const { isDark, toggleTheme } = useThemeMode();
 const { enabled: sfxEnabled, setEnabled: setSfxEnabled, playClick, playRelay } = useAudioSfx();
+
+const navLinks = [
+  { to: '/studios', label: 'Studios' },
+  { to: '/book', label: 'Book' },
+] as const;
+
+function isNavActive(path: string): boolean {
+  return route.path === path || route.path.startsWith(`${path}/`);
+}
+
+function handleNavClick(path: string): void {
+  if (!isNavActive(path)) {
+    playClick();
+  }
+}
 
 const radioRefs = ref<Partial<Record<RoleMode, HTMLButtonElement | null>>>({});
 
@@ -73,62 +90,96 @@ async function handleRoleKeydown(event: KeyboardEvent, currentIndex: number): Pr
     <div
       class="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2.5 px-4 py-2.5 sm:px-6"
     >
-      <div class="flex items-center gap-3">
-        <span
-          class="hw-control-surface flex size-9 shrink-0 items-center justify-center rounded-control border border-grid-default bg-elevated text-ink"
-          aria-hidden="true"
-        >
-          <svg
-            class="size-4"
-            viewBox="0 0 16 16"
-            fill="none"
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div class="flex items-center gap-3">
+          <NuxtLink
+            to="/"
+            aria-label="SOUNDCHECK home"
+            class="inline-flex items-center gap-3 rounded-control transition-opacity hover:opacity-90"
+            @click="handleNavClick('/')"
           >
-            <rect
-              x="1.5"
-              y="6"
-              width="2.2"
-              height="4"
-              rx="1.1"
-              fill="currentColor"
-              fill-opacity="0.55"
-            />
-            <rect
-              x="5.2"
-              y="2.5"
-              width="2.2"
-              height="11"
-              rx="1.1"
-              fill="currentColor"
-            />
-            <rect
-              x="8.9"
-              y="4.5"
-              width="2.2"
-              height="7"
-              rx="1.1"
-              fill="var(--accent-signal)"
-            />
-            <rect
-              x="12.6"
-              y="6.8"
-              width="2.2"
-              height="2.4"
-              rx="1.1"
-              fill="currentColor"
-              fill-opacity="0.55"
-            />
-          </svg>
-        </span>
+            <span
+              class="hw-control-surface flex size-9 shrink-0 items-center justify-center rounded-control border border-grid-default bg-elevated text-ink"
+              aria-hidden="true"
+            >
+              <svg
+                class="size-4"
+                viewBox="0 0 16 16"
+                fill="none"
+              >
+                <rect
+                  x="1.5"
+                  y="6"
+                  width="2.2"
+                  height="4"
+                  rx="1.1"
+                  fill="currentColor"
+                  fill-opacity="0.55"
+                />
+                <rect
+                  x="5.2"
+                  y="2.5"
+                  width="2.2"
+                  height="11"
+                  rx="1.1"
+                  fill="currentColor"
+                />
+                <rect
+                  x="8.9"
+                  y="4.5"
+                  width="2.2"
+                  height="7"
+                  rx="1.1"
+                  fill="var(--accent-signal)"
+                />
+                <rect
+                  x="12.6"
+                  y="6.8"
+                  width="2.2"
+                  height="2.4"
+                  rx="1.1"
+                  fill="currentColor"
+                  fill-opacity="0.55"
+                />
+              </svg>
+            </span>
 
-        <div class="flex items-center gap-2.5">
-          <span class="text-sm font-semibold tracking-tight text-ink">SOUNDCHECK</span>
+            <span class="text-sm font-semibold tracking-tight text-ink">SOUNDCHECK</span>
+          </NuxtLink>
+
           <HwLed
             :status="isOwner ? 'signal' : 'ok'"
             size="sm"
             :label="isOwner ? 'Owner mode active' : 'Client mode active'"
           />
-          <span class="hidden text-xs text-ink-muted sm:inline">Studio Booking</span>
+          <span class="hidden text-xs text-ink-muted xl:inline">Studio Booking</span>
         </div>
+
+        <span
+          class="hidden h-5 w-px bg-grid sm:inline-block"
+          aria-hidden="true"
+        />
+
+        <nav
+          aria-label="Primary"
+          class="flex items-center gap-2.5"
+        >
+          <NuxtLink
+            v-for="link in navLinks"
+            :key="link.to"
+            :to="link.to"
+            :aria-current="isNavActive(link.to) ? 'page' : undefined"
+            :class="[
+              'inline-flex min-h-8 items-center rounded-control border px-3 text-xs font-medium transition-colors duration-150 select-none',
+              isNavActive(link.to)
+                ? 'hw-control-surface border-grid-default bg-elevated text-ink'
+                : 'border-transparent text-ink-secondary hover:bg-elevated/60 hover:text-ink',
+            ]"
+            @click="handleNavClick(link.to)"
+          >
+            {{ link.label }}
+          </NuxtLink>
+        </nav>
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
