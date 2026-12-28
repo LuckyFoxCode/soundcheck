@@ -78,15 +78,29 @@ const activeConflict = computed<SlotConflict | null>(
   () => drag.previewConflict.value ?? lastConflict.value,
 );
 
-const hourLabels = computed<string[]>(() => {
-  const labels: string[] = [];
+interface HourGroup {
+  label: string;
+  entries: { slot: TimelineSlot; index: number }[];
+}
+
+const hourGroups = computed<HourGroup[]>(() => {
+  const groups: HourGroup[] = [];
   for (let i = 0; i < props.slots.length; i += 2) {
-    const slot = props.slots[i];
-    if (slot) {
-      labels.push(formatMinutesToTime(slot.startMinutes));
+    const first = props.slots[i];
+    if (!first) {
+      continue;
     }
+    const entries: { slot: TimelineSlot; index: number }[] = [{ slot: first, index: i }];
+    const second = props.slots[i + 1];
+    if (second) {
+      entries.push({ slot: second, index: i + 1 });
+    }
+    groups.push({
+      label: formatMinutesToTime(first.startMinutes),
+      entries,
+    });
   }
-  return labels;
+  return groups;
 });
 
 const closeTimeLabel = computed<string>(() => {
@@ -95,7 +109,7 @@ const closeTimeLabel = computed<string>(() => {
 });
 
 const timelineMeta = computed<string>(() => {
-  const open = hourLabels.value[0] ?? '09:00';
+  const open = hourGroups.value[0]?.label ?? '09:00';
   const windowLabel = `${open}–${closeTimeLabel.value} PT`;
   return props.dateLabel ? `${props.dateLabel} · ${windowLabel}` : windowLabel;
 });
@@ -138,12 +152,40 @@ const conflictMessage = computed<string | null>(() => {
   }
 });
 
+const SLOT_STATUS_CLASSES: Record<SlotStatus, string> = {
+  available:
+    'hw-control-surface cursor-pointer border-grid-default bg-elevated hover:border-strong hover:bg-panel',
+  booked: 'cursor-not-allowed border-led-busy/35 bg-led-busy-soft',
+  buffer: 'cursor-not-allowed border-led-warn/35 bg-led-warn-soft',
+  maintenance: 'cursor-not-allowed border-dashed border-grid-default bg-canvas/75',
+};
+
+const projectedBufferRange = computed<TimeRange | null>(() => {
+  const range = activeDisplayRange.value;
+  if (!range || drag.previewConflict.value || props.bufferMinutes <= 0) {
+    return null;
+  }
+
+  return {
+    startMinutes: range.endMinutes,
+    endMinutes: range.endMinutes + props.bufferMinutes,
+  };
+});
+
 function isSlotInRange(slot: TimelineSlot, range: TimeRange | null): boolean {
   return range !== null && rangesOverlap(slot, range);
 }
 
 function isSlotSelected(slot: TimelineSlot): boolean {
   return isSlotInRange(slot, activeDisplayRange.value);
+}
+
+function isProjectedBuffer(slot: TimelineSlot): boolean {
+  return (
+    slot.status === 'available' &&
+    !isSlotSelected(slot) &&
+    isSlotInRange(slot, projectedBufferRange.value)
+  );
 }
 
 function slotStatusText(status: SlotStatus): string {
@@ -162,16 +204,22 @@ function slotStatusText(status: SlotStatus): string {
 function slotAriaLabel(slot: TimelineSlot): string {
   const start = formatMinutesToTime(slot.startMinutes);
   const end = formatMinutesToTime(slot.endMinutes);
-  const state = isSlotSelected(slot) ? 'selected' : slotStatusText(slot.status);
-  return `${start} to ${end}, ${state}`;
+  if (isSlotSelected(slot)) {
+    return `${start} to ${end}, selected`;
+  }
+  if (isProjectedBuffer(slot)) {
+    return `${start} to ${end}, projected ${props.bufferMinutes}-minute turnaround buffer after selection`;
+  }
+  return `${start} to ${end}, ${slotStatusText(slot.status)}`;
 }
 
 function slotClasses(slot: TimelineSlot, index: number): string[] {
   const inPreview = isSlotInRange(slot, drag.previewRange.value);
   const inCommitted = !drag.isDragging.value && isSlotInRange(slot, props.selectedRange);
+  const inProjectedBuffer = isProjectedBuffer(slot);
   const isFocused = index === drag.focusedIndex.value;
   const classes: string[] = [
-    'relative h-14 w-full rounded-slot border transition-colors duration-150 select-none focus-visible:z-10',
+    'relative flex h-14 w-full items-center justify-center rounded-slot border transition-colors duration-150 select-none focus-visible:z-10',
   ];
 
   if (inPreview && drag.previewConflict.value) {
@@ -180,16 +228,12 @@ function slotClasses(slot: TimelineSlot, index: number): string[] {
     classes.push('cursor-grabbing border-signal bg-signal-soft');
   } else if (inCommitted) {
     classes.push('hw-signal-surface cursor-pointer border-signal bg-signal text-signal-ink');
-  } else if (slot.status === 'available') {
+  } else if (inProjectedBuffer) {
     classes.push(
-      'hw-control-surface cursor-pointer border-grid-default bg-elevated hover:border-strong hover:bg-panel',
+      'cursor-pointer border-dashed border-led-warn/60 bg-led-warn-soft/55 hover:border-strong hover:bg-panel',
     );
-  } else if (slot.status === 'booked') {
-    classes.push('cursor-not-allowed border-led-busy/35 bg-led-busy-soft');
-  } else if (slot.status === 'buffer') {
-    classes.push('cursor-not-allowed border-led-warn/35 bg-led-warn-soft');
   } else {
-    classes.push('cursor-not-allowed border-dashed border-grid-default bg-canvas/75');
+    classes.push(SLOT_STATUS_CLASSES[slot.status]);
   }
 
   if (isFocused && !inCommitted && !inPreview) {
@@ -262,9 +306,9 @@ onBeforeUnmount(() => {
     subtitle="Click for a 1-hour block, drag to extend, or use Arrow and Shift+Arrow keys."
     :meta="timelineMeta"
   >
-    <div class="space-y-4">
+    <div class="space-y-3.5">
       <div
-        class="flex min-h-9 flex-wrap items-center justify-between gap-3"
+        class="flex min-h-8 flex-wrap items-center justify-between gap-3"
         aria-live="polite"
       >
         <div
@@ -315,60 +359,76 @@ onBeforeUnmount(() => {
       <div
         class="hw-well-surface overflow-x-auto rounded-control border border-grid bg-recessed p-3"
       >
-        <div class="min-w-170">
+        <div class="min-w-240">
           <div
-            class="mb-2 flex items-center justify-between font-mono text-[11px] text-ink-muted tabular-nums"
+            class="relative mb-1.5 grid grid-cols-13 gap-2 font-mono text-[10px] tracking-tight text-ink-secondary tabular-nums"
             aria-hidden="true"
           >
-            <div class="grid flex-1 grid-cols-13">
-              <span
-                v-for="label in hourLabels"
-                :key="label"
-                class="pl-0.5"
-              >
-                {{ label }}
-              </span>
-            </div>
-            <span class="shrink-0 pl-1">{{ closeTimeLabel }}</span>
+            <span
+              v-for="group in hourGroups"
+              :key="group.label"
+              class="border-l border-strong pb-1 pl-1 leading-none tracking-tighter"
+            >
+              {{ group.label }}
+            </span>
+            <span
+              class="pointer-events-none absolute top-0 right-0 border-r border-strong pr-1 pb-1 leading-none tracking-tighter"
+            >
+              {{ closeTimeLabel }}
+            </span>
           </div>
 
           <div
             role="listbox"
             aria-multiselectable="true"
             :aria-label="timelineAriaLabel"
-            class="grid grid-cols-26 gap-1"
+            class="grid grid-cols-13 gap-2"
           >
-            <button
-              v-for="(slot, index) in props.slots"
-              :key="slot.startMinutes"
-              :ref="(el) => setSlotButtonRef(el, index)"
-              type="button"
-              role="option"
-              :tabindex="index === drag.focusedIndex.value ? 0 : -1"
-              :aria-label="slotAriaLabel(slot)"
-              :aria-selected="isSlotSelected(slot)"
-              :aria-disabled="slot.status !== 'available'"
-              :class="slotClasses(slot, index)"
-              @pointerdown="handlePointerDown($event, index)"
-              @pointerenter="handlePointerEnter(index)"
-              @focus="drag.setFocusedIndex(index)"
-              @keydown="handleSlotKeydown"
+            <div
+              v-for="group in hourGroups"
+              :key="group.label"
+              role="presentation"
+              class="grid grid-cols-2 gap-1"
             >
-              <span
-                v-if="slot.status === 'buffer'"
-                class="block font-mono text-[9px] font-semibold tracking-tight text-led-warn-text uppercase"
-                aria-hidden="true"
+              <button
+                v-for="entry in group.entries"
+                :key="entry.slot.startMinutes"
+                :ref="(el) => setSlotButtonRef(el, entry.index)"
+                type="button"
+                role="option"
+                :tabindex="entry.index === drag.focusedIndex.value ? 0 : -1"
+                :aria-label="slotAriaLabel(entry.slot)"
+                :aria-selected="isSlotSelected(entry.slot)"
+                :aria-disabled="entry.slot.status !== 'available'"
+                :class="slotClasses(entry.slot, entry.index)"
+                @pointerdown="handlePointerDown($event, entry.index)"
+                @pointerenter="handlePointerEnter(entry.index)"
+                @focus="drag.setFocusedIndex(entry.index)"
+                @keydown="handleSlotKeydown"
               >
-                30m
-              </span>
-              <span
-                v-else-if="slot.status === 'maintenance'"
-                class="block font-mono text-[9px] font-semibold tracking-tight text-ink-muted uppercase"
-                aria-hidden="true"
-              >
-                Mnt
-              </span>
-            </button>
+                <span
+                  v-if="entry.slot.status === 'buffer'"
+                  class="font-mono text-[10px] font-semibold tracking-tight text-led-warn-text uppercase"
+                  aria-hidden="true"
+                >
+                  30m
+                </span>
+                <span
+                  v-else-if="isProjectedBuffer(entry.slot)"
+                  class="font-mono text-[10px] font-medium tracking-tight text-led-warn-text"
+                  aria-hidden="true"
+                >
+                  +30m
+                </span>
+                <span
+                  v-else-if="entry.slot.status === 'maintenance'"
+                  class="font-mono text-[10px] font-semibold tracking-tight text-ink-secondary uppercase"
+                  aria-hidden="true"
+                >
+                  Mnt
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -401,6 +461,13 @@ onBeforeUnmount(() => {
             label="Booked"
             show-label
           />
+          <span class="inline-flex items-center gap-2">
+            <span
+              class="inline-block size-2.5 shrink-0 rounded-pill border border-dashed border-ink-muted bg-elevated"
+              aria-hidden="true"
+            />
+            <span class="text-xs font-medium text-ink-secondary">Maintenance</span>
+          </span>
         </div>
 
         <p class="font-mono text-[11px] text-ink-muted">

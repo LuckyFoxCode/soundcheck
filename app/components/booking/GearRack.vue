@@ -155,7 +155,7 @@ function formatLineEstimate(item: GearCatalogItem): string | null {
             </HwButton>
 
             <span
-              class="min-w-7 text-center font-mono text-xs font-semibold text-ink tabular-nums"
+              class="min-w-7 text-center font-mono text-sm font-semibold text-ink tabular-nums"
               aria-live="polite"
             >
               {{ getQuantity(item.id) }}

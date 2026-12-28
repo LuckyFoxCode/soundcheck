@@ -137,13 +137,13 @@ function handleConfirmPreview(): void {
               @click="store.setStudio(studio.slug)"
             >
               <span class="flex w-full items-center justify-between gap-2">
-                <span class="truncate text-xs font-semibold">{{ studio.name }}</span>
+                <span class="truncate text-sm font-semibold">{{ studio.name }}</span>
                 <HwLed
                   :status="studio.slug === store.activeStudio.slug ? 'signal' : 'ok'"
                   size="sm"
                 />
               </span>
-              <span class="font-mono text-[11px] tabular-nums opacity-80">
+              <span class="font-mono text-xs tabular-nums opacity-80">
                 {{ formatPriceCents(studio.hourlyRateCents) }}/hr · up to {{ studio.capacity }}
               </span>
             </HwButton>
@@ -168,19 +168,19 @@ function handleConfirmPreview(): void {
       </div>
     </HwPanel>
 
-    <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
-      <div class="space-y-6 lg:col-span-8">
-        <BookingTimeline
-          :slots="store.timelineSlots"
-          :blocks="store.scheduleBlocks"
-          :selected-range="store.selectedRange"
-          :buffer-minutes="store.activeStudio.turnaroundMinutes"
-          :studio-name="store.activeStudio.name"
-          :date-label="store.date"
-          @select="handleTimelineSelect"
-          @clear="store.clearTimeRange()"
-        />
+    <BookingTimeline
+      :slots="store.timelineSlots"
+      :blocks="store.scheduleBlocks"
+      :selected-range="store.selectedRange"
+      :buffer-minutes="store.activeStudio.turnaroundMinutes"
+      :studio-name="store.activeStudio.name"
+      :date-label="store.date"
+      @select="handleTimelineSelect"
+      @clear="store.clearTimeRange()"
+    />
 
+    <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
+      <div class="lg:col-span-8">
         <GearRack
           :items="store.gearCatalog"
           :quantities="store.gearQuantities"
@@ -206,7 +206,7 @@ function handleConfirmPreview(): void {
               </div>
               <div class="flex items-center justify-between gap-3">
                 <dt class="text-ink-secondary">Window</dt>
-                <dd class="font-mono text-xs text-ink tabular-nums">
+                <dd class="font-mono text-sm text-ink tabular-nums">
                   {{ selectedWindowLabel ?? 'Not selected' }}
                 </dd>
               </div>
