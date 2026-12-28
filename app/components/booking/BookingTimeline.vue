@@ -41,6 +41,7 @@ const emit = defineEmits<{
 
 const { playClick, playError } = useAudioSfx();
 const lastConflict = ref<SlotConflict | null>(null);
+const timelineGridRef = ref<HTMLElement | null>(null);
 const slotButtonRefs = ref<(HTMLButtonElement | null)[]>([]);
 
 const drag = useTimelineDrag({
@@ -159,14 +160,35 @@ function setSlotButtonRef(el: unknown, index: number): void {
 }
 
 function handlePointerDown(event: PointerEvent, index: number): void {
-  if (event.button !== 0) {
+  if (event.pointerType === 'mouse' && event.button !== 0) {
     return;
   }
   drag.startDrag(index);
 }
 
-function handlePointerEnter(index: number): void {
-  if (drag.isDragging.value) {
+function resolveSlotIndexFromPoint(clientX: number, clientY: number): number | null {
+  const hit = document.elementFromPoint(clientX, clientY);
+  const button = hit?.closest<HTMLButtonElement>('[data-slot-index]');
+  if (!button || !timelineGridRef.value?.contains(button)) {
+    return null;
+  }
+
+  const rawIndex = button.dataset.slotIndex;
+  if (rawIndex === undefined) {
+    return null;
+  }
+
+  const index = Number(rawIndex);
+  return Number.isInteger(index) ? index : null;
+}
+
+function handleGlobalPointerMove(event: PointerEvent): void {
+  if (!drag.isDragging.value) {
+    return;
+  }
+
+  const index = resolveSlotIndexFromPoint(event.clientX, event.clientY);
+  if (index !== null) {
     drag.updateDrag(index);
   }
 }
@@ -201,11 +223,13 @@ function handleGlobalPointerCancel(): void {
 }
 
 onMounted(() => {
+  window.addEventListener('pointermove', handleGlobalPointerMove);
   window.addEventListener('pointerup', handleGlobalPointerUp);
   window.addEventListener('pointercancel', handleGlobalPointerCancel);
 });
 
 onBeforeUnmount(() => {
+  window.removeEventListener('pointermove', handleGlobalPointerMove);
   window.removeEventListener('pointerup', handleGlobalPointerUp);
   window.removeEventListener('pointercancel', handleGlobalPointerCancel);
 });
@@ -290,6 +314,7 @@ onBeforeUnmount(() => {
           </div>
 
           <div
+            ref="timelineGridRef"
             role="listbox"
             aria-multiselectable="true"
             :aria-label="timelineAriaLabel"
@@ -307,13 +332,13 @@ onBeforeUnmount(() => {
                 :ref="(el) => setSlotButtonRef(el, entry.index)"
                 type="button"
                 role="option"
+                :data-slot-index="entry.index"
                 :tabindex="entry.index === drag.focusedIndex.value ? 0 : -1"
                 :aria-label="slotAriaLabel(entry.slot)"
                 :aria-selected="isSlotSelected(entry.slot)"
                 :aria-disabled="entry.slot.status !== 'available'"
-                :class="slotClasses(entry.slot, entry.index)"
+                :class="[...slotClasses(entry.slot, entry.index), 'touch-pan-y']"
                 @pointerdown="handlePointerDown($event, entry.index)"
-                @pointerenter="handlePointerEnter(entry.index)"
                 @focus="drag.setFocusedIndex(entry.index)"
                 @keydown="handleSlotKeydown"
               >
@@ -322,14 +347,14 @@ onBeforeUnmount(() => {
                   class="font-mono text-[10px] font-semibold tracking-tight text-led-warn-text uppercase"
                   aria-hidden="true"
                 >
-                  30m
+                  {{ props.bufferMinutes }}m
                 </span>
                 <span
                   v-else-if="isProjectedBuffer(entry.slot)"
                   class="font-mono text-[10px] font-medium tracking-tight text-led-warn-text"
                   aria-hidden="true"
                 >
-                  +30m
+                  +{{ props.bufferMinutes }}m
                 </span>
                 <span
                   v-else-if="entry.slot.status === 'maintenance'"

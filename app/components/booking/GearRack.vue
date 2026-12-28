@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { formatPriceCents } from '#shared/domain/pricing';
+import { calculateBookingTotal, formatPriceCents } from '#shared/domain/pricing';
 import HwButton from '~/components/ui/HwButton.vue';
 import HwLed, { type HwLedStatus } from '~/components/ui/HwLed.vue';
 import HwPanel from '~/components/ui/HwPanel.vue';
@@ -65,15 +65,28 @@ function formatLineEstimate(item: GearCatalogItem): string | null {
     return null;
   }
 
-  if (item.billingUnit === 'hourly') {
-    if (props.durationMinutes && props.durationMinutes > 0) {
-      const subtotal = Math.round((item.priceCents * qty * props.durationMinutes) / 60);
-      return formatPriceCents(subtotal);
-    }
+  if (item.billingUnit === 'hourly' && (!props.durationMinutes || props.durationMinutes <= 0)) {
     return `${formatPriceCents(item.priceCents * qty)}/hr`;
   }
 
-  return formatPriceCents(item.priceCents * qty);
+  const effectiveDuration =
+    props.durationMinutes && props.durationMinutes > 0 ? props.durationMinutes : 60;
+  const { gearLines } = calculateBookingTotal({
+    hourlyRateCents: 0,
+    durationMinutes: effectiveDuration,
+    gearItems: [
+      {
+        id: item.id,
+        name: item.name,
+        priceCents: item.priceCents,
+        billingUnit: item.billingUnit,
+        quantity: qty,
+      },
+    ],
+  });
+
+  const line = gearLines[0];
+  return line ? formatPriceCents(line.subtotalCents) : null;
 }
 </script>
 
@@ -180,7 +193,8 @@ function formatLineEstimate(item: GearCatalogItem): string | null {
     <template #footer>
       <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-ink-secondary">
         <span>
-          Shared Arts District stockroom — quantities clamp automatically to live inventory.
+          Shared Arts District stockroom — quantities clamp to catalog stock limits (live inventory
+          check connects in Phase 3).
         </span>
 
         <HwButton

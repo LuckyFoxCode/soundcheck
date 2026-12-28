@@ -62,12 +62,6 @@ async function handleShareClick(): Promise<void> {
   }
 }
 
-function handleClearGear(): void {
-  for (const id of Object.keys(store.gearQuantities)) {
-    store.setGearQuantity(id, 0);
-  }
-}
-
 function handleConfirmPreview(): void {
   if (!store.hasValidSelection) {
     return;
@@ -187,7 +181,7 @@ function handleConfirmPreview(): void {
           :duration-minutes="durationMinutes"
           @increment="store.incrementGear"
           @decrement="store.decrementGear"
-          @reset="handleClearGear"
+          @reset="store.clearGear()"
         />
       </div>
 

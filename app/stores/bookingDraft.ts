@@ -213,8 +213,22 @@ export const useBookingDraftStore = defineStore('bookingDraft', () => {
       Number.isInteger(draft.endMinutes) &&
       draft.startMinutes < draft.endMinutes
     ) {
-      startMinutes.value = draft.startMinutes;
-      endMinutes.value = draft.endMinutes;
+      const candidate: TimeRange = {
+        startMinutes: draft.startMinutes,
+        endMinutes: draft.endMinutes,
+      };
+      const conflict = findRangeConflict(
+        candidate,
+        getMockScheduleBlocks(activeStudio.value.slug),
+        { bufferMinutes: activeStudio.value.turnaroundMinutes },
+      );
+
+      if (conflict === null) {
+        startMinutes.value = candidate.startMinutes;
+        endMinutes.value = candidate.endMinutes;
+      } else {
+        clearTimeRange();
+      }
     } else {
       clearTimeRange();
     }
@@ -232,9 +246,13 @@ export const useBookingDraftStore = defineStore('bookingDraft', () => {
     gearQuantities.value = nextGear;
   }
 
+  function clearGear(): void {
+    gearQuantities.value = {};
+  }
+
   function resetDraft(): void {
     clearTimeRange();
-    gearQuantities.value = {};
+    clearGear();
   }
 
   return {
@@ -262,6 +280,7 @@ export const useBookingDraftStore = defineStore('bookingDraft', () => {
     setGearQuantity,
     incrementGear,
     decrementGear,
+    clearGear,
     applySetupDraft,
     resetDraft,
   };
