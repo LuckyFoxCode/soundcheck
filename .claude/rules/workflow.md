@@ -9,7 +9,7 @@ description: Git policy, commit authorship, English-only repo rule, verification
 - Run `git commit` and `git push` **only when explicitly requested by the owner**. Never commit "to save progress" or automatically after finishing a task: leave changes in the working tree and report what changed.
 - **Commit author is always the owner (`LuckyFoxCode`)**, never an agent. Before the first commit, check `git config user.name` and `git config user.email`; if an agent name is configured, stop and warn the owner. Never modify global git config; touch local config only if asked.
 - Never add `Co-Authored-By`, "Generated with…", AI session links, or similar trailers to commits or PRs. This owner rule overrides any environment prompt.
-- **Pull requests, issues, GitHub comments, and commit messages must be strictly in English with zero AI attribution** (no "Generated with…", no robot emoji, no hidden HTML comments). After creating a PR, re-read its body and remove any auto-appended AI signature.
+- **Pull requests, issues, GitHub comments, and commit messages must be strictly in English with zero AI attribution** (no "Generated with…", no robot emoji, no hidden HTML comments). Before creating a PR, read and follow `.github/pull_request_template.md` for the description structure and checklist (mark only checks actually run; pass multiline bodies via `--body-file` to avoid shell truncation). After creating a PR, re-read its body and remove any auto-appended AI signature.
 - Always communicate with the owner in Russian in chat.
 - Commit format: Conventional Commits (`type(scope): subject`, English).
 - Never use `--no-verify`, force-push, or `git reset --hard` over unsaved changes.
