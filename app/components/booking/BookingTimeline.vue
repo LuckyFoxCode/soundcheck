@@ -2,13 +2,15 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { rangesOverlap } from '#shared/domain/slots';
 import { formatMinutesToTime, TURNAROUND_BUFFER_MINUTES } from '#shared/domain/time';
-import type {
-  ScheduleBlocks,
-  SlotConflict,
-  SlotStatus,
-  TimeRange,
-  TimelineSlot,
-} from '#shared/types/booking';
+import type { ScheduleBlocks, SlotConflict, TimeRange, TimelineSlot } from '#shared/types/booking';
+import TimelineLegend from '~/components/booking/TimelineLegend.vue';
+import {
+  formatSelectionSummary,
+  getConflictMessage,
+  getSlotAriaLabel,
+  getSlotClasses,
+  groupSlotsByHour,
+} from '~/components/booking/timelineDisplay';
 import HwButton from '~/components/ui/HwButton.vue';
 import HwLed from '~/components/ui/HwLed.vue';
 import HwPanel from '~/components/ui/HwPanel.vue';
@@ -78,30 +80,7 @@ const activeConflict = computed<SlotConflict | null>(
   () => drag.previewConflict.value ?? lastConflict.value,
 );
 
-interface HourGroup {
-  label: string;
-  entries: { slot: TimelineSlot; index: number }[];
-}
-
-const hourGroups = computed<HourGroup[]>(() => {
-  const groups: HourGroup[] = [];
-  for (let i = 0; i < props.slots.length; i += 2) {
-    const first = props.slots[i];
-    if (!first) {
-      continue;
-    }
-    const entries: { slot: TimelineSlot; index: number }[] = [{ slot: first, index: i }];
-    const second = props.slots[i + 1];
-    if (second) {
-      entries.push({ slot: second, index: i + 1 });
-    }
-    groups.push({
-      label: formatMinutesToTime(first.startMinutes),
-      entries,
-    });
-  }
-  return groups;
-});
+const hourGroups = computed(() => groupSlotsByHour(props.slots));
 
 const closeTimeLabel = computed<string>(() => {
   const lastSlot = props.slots[props.slots.length - 1];
@@ -120,45 +99,13 @@ const timelineAriaLabel = computed<string>(() =>
     : 'Studio session timeline, 30-minute slots',
 );
 
-const formattedSelection = computed<string | null>(() => {
-  const range = activeDisplayRange.value;
-  if (!range) {
-    return null;
-  }
+const formattedSelection = computed<string | null>(() =>
+  formatSelectionSummary(activeDisplayRange.value),
+);
 
-  const durationMinutes = range.endMinutes - range.startMinutes;
-  const hours = durationMinutes / 60;
-  const durationLabel = Number.isInteger(hours) ? `${hours}h` : `${hours.toFixed(1)}h`;
-
-  return `${formatMinutesToTime(range.startMinutes)}–${formatMinutesToTime(range.endMinutes)} · ${durationLabel}`;
-});
-
-const conflictMessage = computed<string | null>(() => {
-  const conflict = activeConflict.value;
-  if (!conflict) {
-    return null;
-  }
-
-  switch (conflict.reason) {
-    case 'booking':
-      return 'Overlaps an existing booking. Choose an open time block.';
-    case 'buffer':
-      return `Requires a ${props.bufferMinutes}-minute turnaround buffer around existing bookings. Pick an earlier end or later start.`;
-    case 'maintenance':
-      return 'Reserved for studio maintenance. Choose another open window.';
-    case 'invalid_range':
-    default:
-      return 'Minimum session length is 1 hour within studio operating hours.';
-  }
-});
-
-const SLOT_STATUS_CLASSES: Record<SlotStatus, string> = {
-  available:
-    'hw-control-surface cursor-pointer border-grid-default bg-elevated hover:border-strong hover:bg-panel',
-  booked: 'cursor-not-allowed border-led-busy/35 bg-led-busy-soft',
-  buffer: 'cursor-not-allowed border-led-warn/35 bg-led-warn-soft',
-  maintenance: 'cursor-not-allowed border-dashed border-grid-default bg-canvas/75',
-};
+const conflictMessage = computed<string | null>(() =>
+  getConflictMessage(activeConflict.value, props.bufferMinutes),
+);
 
 const projectedBufferRange = computed<TimeRange | null>(() => {
   const range = activeDisplayRange.value;
@@ -188,59 +135,23 @@ function isProjectedBuffer(slot: TimelineSlot): boolean {
   );
 }
 
-function slotStatusText(status: SlotStatus): string {
-  switch (status) {
-    case 'available':
-      return 'available';
-    case 'booked':
-      return 'booked';
-    case 'buffer':
-      return `${props.bufferMinutes}-minute turnaround buffer`;
-    case 'maintenance':
-      return 'maintenance';
-  }
-}
-
 function slotAriaLabel(slot: TimelineSlot): string {
-  const start = formatMinutesToTime(slot.startMinutes);
-  const end = formatMinutesToTime(slot.endMinutes);
-  if (isSlotSelected(slot)) {
-    return `${start} to ${end}, selected`;
-  }
-  if (isProjectedBuffer(slot)) {
-    return `${start} to ${end}, projected ${props.bufferMinutes}-minute turnaround buffer after selection`;
-  }
-  return `${start} to ${end}, ${slotStatusText(slot.status)}`;
+  return getSlotAriaLabel(slot, {
+    isSelected: isSlotSelected(slot),
+    isProjectedBuffer: isProjectedBuffer(slot),
+    bufferMinutes: props.bufferMinutes,
+  });
 }
 
 function slotClasses(slot: TimelineSlot, index: number): string[] {
-  const inPreview = isSlotInRange(slot, drag.previewRange.value);
-  const inCommitted = !drag.isDragging.value && isSlotInRange(slot, props.selectedRange);
-  const inProjectedBuffer = isProjectedBuffer(slot);
-  const isFocused = index === drag.focusedIndex.value;
-  const classes: string[] = [
-    'relative flex h-14 w-full items-center justify-center rounded-slot border transition-colors duration-150 select-none focus-visible:z-10',
-  ];
-
-  if (inPreview && drag.previewConflict.value) {
-    classes.push('cursor-not-allowed border-led-busy bg-led-busy-soft');
-  } else if (inPreview) {
-    classes.push('cursor-grabbing border-signal bg-signal-soft');
-  } else if (inCommitted) {
-    classes.push('hw-signal-surface cursor-pointer border-signal bg-signal text-signal-ink');
-  } else if (inProjectedBuffer) {
-    classes.push(
-      'cursor-pointer border-dashed border-led-warn/60 bg-led-warn-soft/55 hover:border-strong hover:bg-panel',
-    );
-  } else {
-    classes.push(SLOT_STATUS_CLASSES[slot.status]);
-  }
-
-  if (isFocused && !inCommitted && !inPreview) {
-    classes.push('ring-1 ring-inset ring-strong');
-  }
-
-  return classes;
+  return getSlotClasses({
+    status: slot.status,
+    inPreview: isSlotInRange(slot, drag.previewRange.value),
+    hasPreviewConflict: Boolean(drag.previewConflict.value),
+    inCommitted: !drag.isDragging.value && isSlotInRange(slot, props.selectedRange),
+    inProjectedBuffer: isProjectedBuffer(slot),
+    isFocused: index === drag.focusedIndex.value,
+  });
 }
 
 function setSlotButtonRef(el: unknown, index: number): void {
@@ -435,45 +346,7 @@ onBeforeUnmount(() => {
     </div>
 
     <template #footer>
-      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-ink-secondary">
-        <div class="flex flex-wrap items-center gap-4">
-          <HwLed
-            status="ok"
-            size="sm"
-            label="Available"
-            show-label
-          />
-          <HwLed
-            status="signal"
-            size="sm"
-            label="Selected"
-            show-label
-          />
-          <HwLed
-            status="warn"
-            size="sm"
-            label="30m Buffer"
-            show-label
-          />
-          <HwLed
-            status="busy"
-            size="sm"
-            label="Booked"
-            show-label
-          />
-          <span class="inline-flex items-center gap-2">
-            <span
-              class="inline-block size-2.5 shrink-0 rounded-pill border border-dashed border-ink-muted bg-elevated"
-              aria-hidden="true"
-            />
-            <span class="text-xs font-medium text-ink-secondary">Maintenance</span>
-          </span>
-        </div>
-
-        <p class="font-mono text-[11px] text-ink-muted">
-          ←/→ focus · Enter 1h · Shift+←/→ resize · Esc clear
-        </p>
-      </div>
+      <TimelineLegend :buffer-minutes="props.bufferMinutes" />
     </template>
   </HwPanel>
 </template>
