@@ -6,8 +6,14 @@ import * as schema from './schema';
 
 export type SoundcheckDatabase = LibSQLDatabase<typeof schema>;
 
-let cachedClient: Client | null = null;
-let cachedDb: SoundcheckDatabase | null = null;
+export interface DatabaseConnection {
+  db: SoundcheckDatabase;
+  client: Client;
+}
+
+const DEFAULT_BUSY_TIMEOUT_MS = 5000;
+
+let cachedConnection: DatabaseConnection | null = null;
 
 function ensureLocalDbDirectory(databaseUrl: string): void {
   if (!databaseUrl.startsWith('file:')) {
@@ -23,32 +29,33 @@ function ensureLocalDbDirectory(databaseUrl: string): void {
   mkdirSync(dir, { recursive: true });
 }
 
-export function createDatabase(databaseUrl: string, authToken?: string): SoundcheckDatabase {
+export function openDatabase(databaseUrl: string, authToken?: string): DatabaseConnection {
   ensureLocalDbDirectory(databaseUrl);
 
   const client = createClient({
     url: databaseUrl,
+    timeout: DEFAULT_BUSY_TIMEOUT_MS,
     ...(authToken ? { authToken } : {}),
   });
 
-  return drizzle(client, { schema });
+  return {
+    client,
+    db: drizzle(client, { schema }),
+  };
+}
+
+export function createDatabase(databaseUrl: string, authToken?: string): SoundcheckDatabase {
+  return openDatabase(databaseUrl, authToken).db;
 }
 
 export function getDb(): SoundcheckDatabase {
-  if (cachedDb) {
-    return cachedDb;
+  if (cachedConnection) {
+    return cachedConnection.db;
   }
 
   const url = process.env.TURSO_DATABASE_URL || 'file:data/dev.db';
   const authToken = process.env.TURSO_AUTH_TOKEN || undefined;
 
-  ensureLocalDbDirectory(url);
-
-  cachedClient = createClient({
-    url,
-    ...(authToken ? { authToken } : {}),
-  });
-  cachedDb = drizzle(cachedClient, { schema });
-
-  return cachedDb;
+  cachedConnection = openDatabase(url, authToken);
+  return cachedConnection.db;
 }
