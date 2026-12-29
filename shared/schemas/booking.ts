@@ -2,10 +2,14 @@ import { z } from 'zod';
 import { isValidTimeRange } from '#shared/domain/slots';
 import { ISO_DATE_PATTERN, SLOT_STEP_MINUTES, isValidIsoDate } from '#shared/domain/time';
 
-const isoDateSchema = z
+export const isoDateSchema = z
   .string()
   .regex(ISO_DATE_PATTERN, 'Date must use YYYY-MM-DD format')
   .refine(isValidIsoDate, 'Date must be a real calendar date');
+
+export const studioFormatSchema = z.enum(['vocal', 'podcast', 'video']);
+
+export const bookingStatusSchema = z.enum(['confirmed', 'pending', 'cancelled']);
 
 const bookingGearSelectionSchema = z.object({
   gearItemId: z.string().trim().min(1, 'Gear item is required'),
@@ -38,7 +42,7 @@ export const createBookingSchema = z
 export type CreateBookingInput = z.infer<typeof createBookingSchema>;
 
 export const updateBookingStatusSchema = z.object({
-  status: z.enum(['confirmed', 'pending', 'cancelled']),
+  status: bookingStatusSchema,
 });
 
 export type UpdateBookingStatusInput = z.infer<typeof updateBookingStatusSchema>;
@@ -57,3 +61,39 @@ export const createMaintenanceBlockSchema = z
   });
 
 export type CreateMaintenanceBlockInput = z.infer<typeof createMaintenanceBlockSchema>;
+
+export const studioListQuerySchema = z.object({
+  format: studioFormatSchema.optional(),
+  capacity: z.coerce.number().int().min(1).max(50).optional(),
+  maxRate: z.coerce.number().int().min(1).max(10000).optional(),
+});
+
+export type StudioListQuery = z.infer<typeof studioListQuerySchema>;
+
+export const studioScheduleQuerySchema = z.object({
+  date: isoDateSchema,
+});
+
+export type StudioScheduleQuery = z.infer<typeof studioScheduleQuerySchema>;
+
+export const listBookingsQuerySchema = z.object({
+  date: isoDateSchema.optional(),
+  studioId: z.string().trim().min(1).optional(),
+  status: bookingStatusSchema.optional(),
+});
+
+export type ListBookingsQuery = z.infer<typeof listBookingsQuerySchema>;
+
+export const updateGearItemSchema = z
+  .object({
+    priceCents: z.number().int().min(0).max(1_000_000).optional(),
+    totalStock: z.number().int().min(0).max(500).optional(),
+    isActive: z.boolean().optional(),
+  })
+  .refine(
+    (data) =>
+      data.priceCents !== undefined || data.totalStock !== undefined || data.isActive !== undefined,
+    { message: 'Provide at least one field to update' },
+  );
+
+export type UpdateGearItemInput = z.infer<typeof updateGearItemSchema>;
